@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block body %}
+
+<main style="width: 100dvw; height: 88dvh; display: flex; justify-content: space-around; align-items: center;">
+
+  <!-- Área Médica -->
+  <div class="blocos">
+    <a href="#" id="linkAreaMedica">
+      <img src="/static/images/kit-de-primeiros-socorros.png" alt="Área Médica" width="100">
+    </a>
+    <h3>Área Médica</h3>
+  </div>
+
+  <!-- Calculadora -->
+  <div class="blocos">
+    <span>
+      <a href="{{ url_for('rotas.calculadora') }}">
+        <img src="/static/images/calculadora.png" alt="Calculadora" width="100">
+      </a>
+    </span>
+    <span>
+      <a href="{{ url_for('rotas.calculadora') }}">
+        <h3>Calculadora</h3>
+      </a>
+    </span>
+  </div>
+
+  <!-- Cadastro -->
+  <div class="blocos">
+    <img src="/static/images/pessoas-juntas.png" alt="Cadastro" width="100">
+    <h3>Cadastro</h3>
+  </div>
+
+</main>
+
+<!-- Importa o modal como componente -->
+{% include 'components/modalLogin.html' %}
+
+<!-- Script para verificar login -->
+<script>
+  // Abrir modal quando clicar na Área Médica
+  document.getElementById("linkAreaMedica").addEventListener("click", function (e) {
+    e.preventDefault();
+    fetch("{{ url_for('auth.check_login') }}")
+      .then(res => res.json())
+      .then(data => {
+        if (data.logged_in) {
+          window.location.href = "{{ url_for('rotas.dashboard') }}";
+        } else {
+          let modal = new bootstrap.Modal(document.getElementById("loginModal"));
+          modal.show();
+        }
+      });
+  });
+
+  // Submissão do formulário de login do modal
+  document.getElementById("formLogin").addEventListener("submit", function(e) {
+    e.preventDefault();
+    let formData = new FormData(this);
+
+    fetch("{{ url_for('auth.login') }}", {
+      method: "POST",
+      body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        window.location.href = "{{ url_for('rotas.dashboard') }}";
+      } else {
+        let erroDiv = document.getElementById("loginError");
+        if (erroDiv) {
+          erroDiv.style.display = "block";
+          erroDiv.innerText = data.message;
+        } else {
+          alert(data.message); // fallback se não existir a div de erro
+        }
+      }
+    })
+    .catch(err => console.error(err));
+  });
+</script>
+
+{% endblock body %}

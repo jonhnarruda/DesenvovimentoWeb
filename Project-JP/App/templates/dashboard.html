@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block body %}
+    
+<div class="d-flex" id="wrapper">
+
+    <div class="border-end" id="sidebar-wrapper">
+        
+        <div class="list-group list-group-flush">
+            <a class="list-group-item list-group-item-action p-3" href="#!">
+                <i class="fa-solid fa-user-injured me-2"></i> Pacientes
+            </a>
+            <a class="list-group-item list-group-item-action p-3 active" href="#!">
+                <i class="fa-solid fa-syringe me-2"></i> Prescrições
+            </a>
+            <a class="list-group-item list-group-item-action p-3" href="#!">
+                <i class="fa-solid fa-calendar-alt me-2"></i> Agendamentos
+            </a>
+            <a class="list-group-item list-group-item-action p-3" href="#!">
+                <i class="fa-solid fa-chart-line me-2"></i> Relatórios
+            </a>
+            <a class="list-group-item list-group-item-action p-3" href="#!">
+                <i class="fa-solid fa-cog me-2"></i> Configurações
+            </a>
+        </div>
+    </div>
+
+    <div id="page-content-wrapper">
+        <div class="container-fluid">
+
+            <div class="row mt-4">
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                    Total Pacientes
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">{{ dados.total_pacientes }}</div>
+                            </div>
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                    Consultas Hoje
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">{{ dados.consultas_hoje }}</div>
+                            </div>
+                            <i class="fas fa-calendar-check fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                    Novas Prescrições
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">{{ dados.novas_prescricoes }}</div>
+                            </div>
+                            <i class="fas fa-file-prescription fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-12">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Detalhamento das Prescrições Recentes</h6>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group mb-4">
+                                {% for paciente in dados.pacientes %}
+                                    {% if paciente.medicacao %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        Paciente: {{ paciente.nome }} - Medicamento: {{ paciente.medicacao }}
+                                        {% if paciente.medicacao_pendente %}
+                                            <span class="badge bg-primary rounded-pill">Pendente</span>
+                                        {% else %}
+                                            <span class="badge bg-success rounded-pill">Concluído</span>
+                                        {% endif %}
+                                    </li>
+                                    {% endif %}
+                                {% endfor %}
+                            </ul>
+
+                            <!-- Tabela detalhada de pacientes -->
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th>Paciente</th>
+                                            <th>Idade</th>
+                                            <th>Peso (kg)</th>
+                                            <th>Setor</th>
+                                            <th>Leito</th>
+                                            <th>Medicação</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for paciente in dados.pacientes %}
+                                        <tr>
+                                            <td>{{ paciente.nome }}</td>
+                                            <td>{{ paciente.idade }}</td>
+                                            <td>{{ paciente.peso or '-' }}</td>
+                                            <td>{{ paciente.setor }}</td>
+                                            <td>{{ paciente.leito }}</td>
+                                            <td>{{ paciente.medicacao or '-' }}</td>
+                                            <td>
+                                                {% if paciente.medicacao_pendente %}
+                                                    <span class="badge bg-primary">Pendente</span>
+                                                {% else %}
+                                                    <span class="badge bg-success">Concluído</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /Prescrições Recentes -->
+
+        </div>
+    </div>
+    <!-- /Page Content -->
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block body %}
+
+<div class="login-container">
+    <!-- Vídeo de fundo -->
+    <video autoplay muted loop>
+    <source src="{{ url_for('static', filename='images/Video.mp4') }}" type="video/mp4">
+    Seu navegador não suporta vídeo.
+</video>
+    <!-- Formulário -->
+    <form class="login-form">
+        
+        <div class="input-group">
+            <input type="text" name="username" required placeholder="Nome de Usuário">
+        </div>
+        <div class="input-group">
+            <input type="password" name="password" required placeholder="Senha">
+        </div>
+        <button type="submit" class="login-button">Entrar</button>
+    </form>
+</div>
+{% endblock %}

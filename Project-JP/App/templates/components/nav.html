@@ -1,0 +1,41 @@
+
+<header class="navbar" data-bs-theme="light">
+    <a href="{{ url_for('rotas.home') }}">
+        <img src="../static/images/Gemini_Generated_Image_4wi7o34wi7o34wi7-Photoroom.png" alt="Bootstrap" width="250" height="200">
+    </a>
+
+    <ul class="nav nav-tabs mt-3"  style=" margin-right: 50px;">
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'rotas.home' %}active{% endif %}" href="{{ url_for('rotas.home') }}">
+                Home
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'rotas.about' %}active{% endif %}" 
+            href="{{ url_for('rotas.about') }}">
+            Sobre o projeto
+            </a>
+        </li>
+
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle {% if 'dropdown' in request.endpoint %}active{% endif %}" 
+            data-bs-toggle="dropdown" href="#" role="button">
+            perfil
+            </a>
+            
+            <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="#">Action</a></li>
+            <li><a class="dropdown-item" href="#">Anotherzn</a></li>
+            <li><a class="dropdown-item" href="#">Something </a></li>
+            </ul>
+        </li>
+
+  
+    </ul>
+</header>
+
+
+    {% block header %}
+    
+    {% endblock %}

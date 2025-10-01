@@ -1,0 +1,236 @@
+<main style="display: flex; justify-content: center; align-items: center; min-height: 80dvh; flex-direction: column;">
+
+  <div class="card shadow-sm" style="width: 60dvw; margin-bottom: 10px;">
+    <div class="card-header bg-primary bg-gradient text-dark">
+      <h5 class="mb-0">Calculadora de Dosagens</h5>
+      <small>Preencha os dados do paciente e da prescrição. Use presets para popular a concentração.</small>
+    </div>
+    <div class="card-body mb-3">
+      <form method="post" class="row g-3" id="form_calc">
+        <!-- Dados do paciente -->
+        <div class="col-md-6">
+          <label class="form-label">Nome do paciente</label>
+          <input class="form-control" name="patient_name" placeholder="Ex: João" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Idade (anos)</label>
+          <input class="form-control" name="age" type="number" step="0.01" required />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Peso (kg)</label>
+          <input class="form-control" name="weight" type="number" step="0.01" required />
+        </div>
+
+        <!-- Dose prescrita -->
+        <div class="col-md-3">
+          <label class="form-label">Dose prescrita (valor)</label>
+          <input class="form-control" name="pres_val" type="number" step="0.001" required />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Unidade</label>
+          <select class="form-select" name="pres_unit">
+            <option value="mg">mg</option>
+            <option value="g">g</option>
+            <option value="mcg">mcg</option>
+          </select>
+        </div>
+
+        <!-- Preset de medicamento -->
+        <div class="col-md-6">
+          <label class="form-label">Preset de medicamento</label>
+          <select class="form-select" name="preset_med" id="preset_med">
+            <option value="custom">— Custom (informe abaixo) —</option>
+            {% for k in presets.keys() %}
+            <option value="{{ k }}">{{ k }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Concentração -->
+        <div class="col-md-3">
+          <label class="form-label">Concentração (massa)</label>
+          <input class="form-control" name="conc_val" type="number" step="0.001" required />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Unidade massa</label>
+          <select class="form-select" name="conc_unit">
+            <option value="mg">mg</option>
+            <option value="g">g</option>
+            <option value="mcg">mcg</option>
+          </select>
+        </div>
+
+        <!-- Volume -->
+        <div class="col-md-3" id="div_vol">
+          <label class="form-label">Volume correspondente</label>
+          <input class="form-control" name="conc_vol" type="number" step="0.001" required />
+        </div>
+        <div class="col-md-3" id="div_vol_unit">
+          <label class="form-label">Unidade volume</label>
+          <select class="form-select" name="conc_vol_unit">
+            <option value="ml">ml</option>
+            <option value="l">l</option>
+          </select>
+        </div>
+
+        <!-- Via e forma -->
+        <div class="col-md-6">
+          <label class="form-label">Via de administração</label>
+          <select class="form-select" name="route">
+            <option value="oral">Oral</option>
+            <option value="iv">Intravenosa</option>
+            <option value="im">Intramuscular</option>
+            <option value="sc">Subcutânea</option>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Forma farmacêutica</label>
+          <select class="form-select" name="form" id="form_farm">
+            <option value="solucao">Solução</option>
+            <option value="comprimido">Comprimido</option>
+            <option value="capsula">Cápsula</option>
+            <option value="gota">Gotas</option>
+          </select>
+        </div>
+
+        <div class="col-12">
+          <button type="submit" class="btn btn-primary">Calcular</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="mt-3">
+    <a href="{{ url_for('rotas.home') }}" class="btn btn-secondary">
+      ← Voltar para Home
+    </a>
+  </div>
+</main>
+
+<!-- Modal de resultado -->
+<div class="modal fade" id="resultadoModal" tabindex="-1" aria-labelledby="resultadoModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="resultadoModalLabel">Resultado do Cálculo</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        {% if result %}
+        <h6>Paciente: {{ result.paciente }}</h6>
+        <h6>Via: {{ result.via }} | Forma: {{ result.forma }}</h6>
+        <hr/>
+
+        <table class="table table-bordered">
+          <thead class="table-light">
+            <tr>
+              <th>Forma</th>
+              <th>Quantidade</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if result.forma in ['solucao', 'gota'] %}
+            <tr><td>Volume (ml)</td><td>{{ result.volume_ml }}</td></tr>
+            <tr><td>Gotas</td><td>{{ result.gotas }}</td></tr>
+            <tr><td>Ampolas</td><td>{{ result.ampolas }}</td></tr>
+            {% endif %}
+            {% if result.forma == 'comprimido' %}
+            <tr><td>Comprimidos</td><td>{{ result.comprimidos }}</td></tr>
+            {% endif %}
+            {% if result.forma == 'capsula' %}
+            <tr><td>Cápsulas</td><td>{{ result.capsulas }}</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+
+        <hr/>
+        <details class="mt-3">
+          <summary>Detalhamento</summary>
+          <ul>
+            {% for line in explanation %}
+            <li>{{ line }}</li>
+            {% endfor %}
+          </ul>
+        </details>
+
+        <!-- Alertas -->
+        {% if result.alert_type == 'critico' %}
+        <div class="alert alert-danger mt-3">
+          ⚠️ Alerta crítico: a dose não pode ser ministrada!
+          {% if alertas %}
+          <ul>
+            {% for a in alertas %}
+            <li>{{ a }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+        {% elif result.alert_type == 'excedente' %}
+        <div class="alert alert-warning mt-3">
+          ⚠️ Atenção: a dose será ligeiramente maior que a prescrita.
+          Excedente: {{ result.excedente_mg }} mg
+        </div>
+        {% else %}
+        <div class="alert alert-success mt-3">✅ Sem alertas críticos.</div>
+        {% endif %}
+        {% endif %}
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const presets = {{ presets | tojson }};
+
+// Popular campos pelo preset
+document.getElementById('preset_med').addEventListener('change', function(e) {
+  const val = e.target.value;
+  if (val !== 'custom' && presets[val]) {
+    const p = presets[val];
+    document.querySelector('input[name=conc_val]').value = p.conc_mg || '';
+    document.querySelector('select[name=conc_unit]').value = p.conc_mg_unit || 'mg';
+    document.querySelector('input[name=conc_vol]').value = p.conc_vol || '';
+    document.querySelector('select[name=conc_vol_unit]').value = p.conc_vol_unit || 'ml';
+  }
+});
+
+// Mostrar ou ocultar campos de volume
+function toggleVolumeFields() {
+  const forma = document.getElementById('form_farm').value;
+  const divVol = document.getElementById('div_vol');
+  const divVolUnit = document.getElementById('div_vol_unit');
+
+  if (forma === 'solucao' || forma === 'gota') {
+    divVol.style.display = 'block';
+    divVolUnit.style.display = 'block';
+  } else {
+    divVol.style.display = 'none';
+    divVolUnit.style.display = 'none';
+  }
+}
+document.getElementById('form_farm').addEventListener('change', toggleVolumeFields);
+toggleVolumeFields(); // Inicial
+
+// Abrir modal quando houver resultado
+{% if result %}
+document.addEventListener('DOMContentLoaded', function() {
+  var resultadoModal = new bootstrap.Modal(document.getElementById('resultadoModal'));
+  resultadoModal.show();
+});
+{% endif %}
+</script>
+
+<style>
+.modal-body {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+</style>
+
+
+
+

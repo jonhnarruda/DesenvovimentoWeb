@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+
+{% block body %}
+<main style="display: flex; justify-content: center; align-items: center; min-height: 80dvh; flex-direction: column;">
+
+
+<div class="container about-section">
+  <div class="row justify-content-center">
+    <div class="col-md-10">
+      <div class="card p-4">
+        <h2>Sobre o Projeto</h2>
+        <p>
+          Este projeto foi desenvolvido com o objetivo de auxiliar profissionais de saúde e estudantes na 
+          <strong>cálculo preciso de dosagens de medicamentos</strong>. Muitas vezes, a forma farmacêutica disponível 
+          não corresponde à prescrição original (por exemplo, quando o médico prescreve comprimidos, mas só há solução oral disponível). 
+          Nosso sistema faz essa conversão de forma prática e segura.
+        </p>
+
+        <p>
+          A aplicação permite cadastrar medicamentos com suas diferentes concentrações e formas (comprimidos, cápsulas, soluções, ampolas), 
+          calcular automaticamente a quantidade necessária a partir da prescrição e alertar sobre possíveis 
+          <span class="text-danger">erros críticos</span> ou <span class="text-warning">doses excedentes aceitáveis</span>.
+        </p>
+
+        <h2>Objetivo</h2>
+        <p>
+          O objetivo principal é fornecer uma <strong>ferramenta de apoio</strong> que una 
+          segurança, clareza e agilidade no processo de administração de medicamentos, 
+          reduzindo riscos e otimizando o dia a dia dos profissionais da área da saúde.
+        </p>
+
+        <h2>Quem Desenvolveu</h2>
+        <p>
+          O projeto foi idealizado e desenvolvido por <strong>PrainhaTech</strong>, estudantes do programa 
+          Jovem progamador, com foco em <em>Python, Flask e SQL</em>. 
+          Ele combina conhecimentos de backend, banco de dados e boas práticas de desenvolvimento 
+          para construir soluções que têm impacto real na vida das pessoas.
+        </p>
+
+        <p class="text-muted">Versão inicial — em constante evolução 🚀</p>
+      </div>
+    </div>
+  </div>
+  
+</div>
+
+
+
+</main>
+
+
+    
+    
+{% endblock %}
